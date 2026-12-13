@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FX Price Provenance</title><link rel="stylesheet" href="style.css"><script src="fixture.js" defer></script><script src="rules.js" defer></script><script src="app.js" defer></script></head><body>
+<header><div class="mast"><span>Market data control · Field notebook</span><span>SYNTHETIC / NO LIVE FEED</span></div><h1>FX Price Provenance<span>.</span></h1><p>Would you release this illustrative reference rate? Inspect what had actually arrived, then remove stale and anomalous quotes before deciding.</p></header>
+<main><form id="settings"><fieldset><legend>Set the decision window</legend><div class="inputs">
+<label>Session <select name="day"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></label>
+<label>Currency pair <select name="pair"><option>USD/INR</option><option>EUR/USD</option><option>USD/JPY</option></select></label>
+<label>Snapshot second <input type="number" name="sec" min="20" max="90" value="35" required></label>
+<label>Max quote age (sec) <input name="age" type="number" min="0" max="60" value="15" required></label>
+<label>Outlier band (bps) <input name="band" type="number" min="1" max="80" value="7" required></label>
+<label>Independent groups needed <input name="quorum" type="number" min="1" max="6" value="3" required></label>
+<label>Supplier universe <select name="tier"><option value="all">All eligible tiers</option><option value="core">Core only</option></select></label>
+<label>Exclude one feed <select name="exclude"><option value="">None</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option></select></label>
+</div><div class="actions"><button type="reset">Restore baseline</button><button type="button" id="export">Download evidence CSV</button></div></fieldset></form>
+<div class="brief"><div><p class="eyebrow">Release status</p><strong id="result"></strong><p id="reason"></p></div><div><p class="eyebrow">What changed?</p><p id="change" aria-live="polite" aria-atomic="true"></p></div></div>
+<section class="evidence"><div class="section-label"><span>01 / Quote tape</span><span id="snapshot"></span></div><h2>Every feed, one decision.</h2><p>Positions are basis points from the provisional group median. Square brackets mark the accepted band. The decision needs independent groups, not just a large feed count.</p>
+<div class="tablebox" tabindex="0" role="region" aria-label="Quote evidence table"><table><thead><tr><th>Feed / group</th><th>Age</th><th>Quote</th><th>Distance from centre</th><th>Decision</th></tr></thead><tbody id="quotes"></tbody></table></div></section>
+<footer>Demo controls only. No real exchange rates, market data, fixing rules, or trading recommendations. Times are seconds in a fictional window.</footer>
+</main></body></html>
