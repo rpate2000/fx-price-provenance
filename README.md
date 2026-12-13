@@ -10,8 +10,9 @@
 ## Decision in 30 seconds
 
 1. Open session **A**, pair **USD/INR**, at **T+35 seconds**. With a 15-second age limit, a 7-basis-point band, and three independent supplier groups required, the release is **83.192096** synthetic INR per USD. Five independent groups qualify; feed E is outside the band.
-2. Change the age limit to **8 seconds**, the band to **4 bps**, group requirement to **5**, supplier universe to **Core only**, and exclude feed **B**. Only **two groups** qualify, so the board **holds** instead of releasing a rate.
-3. Download the CSV. It records the selected setting, the observed and arrived timestamps, quote age, independent group, departure from centre, rejection reason, actual quorum, and final decision. The metric summary distinguishes a new scope from a decision-rule change.
+2. Read the arrival chronology above the quote tape. Hollow circles mark source timestamps, filled squares denote delivery, and the link represents transport delay. The freshness line and row labels update when thresholds change; the as-of cut only includes messages already delivered.
+3. Change the age limit to **8 seconds**, the band to **4 bps**, group requirement to **5**, supplier universe to **Core only**, and exclude feed **B**. Only **two groups** qualify, so the board **holds** instead of releasing a rate.
+4. Download the CSV. It records the selected setting, the observed and arrived timestamps, quote age, independent group, departure from centre, rejection reason, actual quorum, and final decision. The metric summary distinguishes a new scope from a decision-rule change.
 
 All sessions, quotes, issuers and policies are fictional. The thresholds do not represent an exchange or regulatory fixing process. Do not use the output for trading, valuation, or compliance.
 
@@ -34,7 +35,7 @@ Run `python audit.py --audit` for an audit of the entire corpus. It streams the 
 | --- | --- | --- |
 | SQL point-in-time selection and event data quality | `audit.py` selects observed quote records with a partitioned `ROW_NUMBER()` and separate source/arrival time checks | `test_sql_point_in_time_and_tie` |
 | Python analytics, measurement and reproducible simulation | `audit.py` builds 6,362,400 deterministic quote observations across 550 sessions, 6 pairs, and 8 feeds; separately evaluates medians and quorum | `test_scale`, `test_quorum_counts_groups_not_feeds`, `test_empty_universe` |
-| Dashboard design and evidence export | `docs/index.html`, `docs/app.js` and `docs/style.css` provide eight independent inputs, a per-feed dispersion plot, an adaptive change summary, and a CSV for Excel or SQL | browser checks for hold/release, reset and export |
+| Dashboard design and evidence export | `docs/index.html`, `docs/app.js` and `docs/style.css` provide eight independent inputs, a per-feed dispersion plot, an arrival chronology, an adaptive change summary, and a CSV for Excel or SQL | browser checks for hold/release, reset and export |
 | JavaScript rules and UAT | `docs/rules.js` implements the public decision; `tests/test_audit.py` compares it to the independently implemented Python rule | 2,556 fixture/policy comparisons: four sessions × three pairs × 71 seconds × three policy sets |
 
 ## Run locally

@@ -2,11 +2,43 @@
 const form=document.querySelector('form'),change=document.querySelector('#change');
 const named={day:'Session',pair:'Currency pair',sec:'Snapshot second',age:'Max quote age',band:'Outlier band',quorum:'Independent groups',tier:'Supplier universe',exclude:'Excluded feed'};
 let selected,last;
+function chronology(rows,settings){
+ const lanes=document.querySelector('#arrival-lanes');
+ const max= Math.max(20,settings.age+3,...rows.map(f=>f.age+3));
+ const shifted=last&&['day','pair','sec'].some(key=>last.s[key]!==settings[key]);
+ const pos=n=>100*(n+max)/max;
+ const freshness=pos(-settings.age), final=100;
+ document.querySelector('#arrival-start').textContent='−'+max+' s';
+ document.querySelector('#arrival-end').textContent='As-of · 0 s';
+ const fragment=document.createDocumentFragment();
+ function mark(parent,klass,x){
+   const e=document.createElement('i');e.className=klass;e.style.left=x+'%';parent.append(e);return e;
+ }
+ for(const row of rows){
+   const li=document.createElement('li');li.className='arrival-lane';
+   const name=document.createElement('strong');name.textContent=row.feed;
+   const plot=document.createElement('div');plot.className='arrival-plot';plot.setAttribute('aria-hidden','true');
+   const text=document.createElement('span');text.className='arrival-txt';text.textContent=row.status;
+   const sr=document.createElement('span');sr.className='arrival-sr';sr.textContent=' Group '+(row.group+1)+'. Quote at T+'+row.quote_time+' seconds, arrived at T+'+row.arrived+' seconds. Age '+row.age+' seconds, limit '+settings.age+' seconds.';
+   mark(plot,'arrival-cut freshness-cut',freshness);mark(plot,'arrival-cut asof-cut',final);
+   const origin=pos(row.quote_time-settings.sec), destination=pos(row.arrived-settings.sec);
+   const bar=mark(plot,'arrival-transfer',origin);bar.style.width=(destination-origin)+'%';
+   mark(plot,'quote-dot',origin);mark(plot,'arrival-square',destination);
+   li.dataset.state=row.status==='Admitted'?'admitted':row.status==='Stale'?'stale':'rejected';
+   li.title='Quote '+(row.quote_time-settings.sec)+' s; arrival '+(row.arrived-settings.sec)+' s relative to cut. '+row.status+'.';
+   li.append(name,plot,text,sr);fragment.append(li);
+ }
+ lanes.replaceChildren(fragment);
+ if(shifted&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  for(const bar of lanes.querySelectorAll('.arrival-transfer'))bar.animate?.([{opacity:.38,scale:'.3 1'},{opacity:1,scale:'1 1'}],{duration:340,easing:'ease-out'});
+ }
+}
 const val=x=>x===null?'—':(x/1e6).toFixed(6);
 function read(){const o=Object.fromEntries(new FormData(form));for(const k of ['sec','age','band','quorum'])o[k]=Number(o[k]);return o;}
 function show(event,reset=false){
  if(!form.checkValidity())return;
  const s=read(),out=QUOTE_RULES.evaluate(QUOTE_FIXTURE[s.day+'|'+s.pair][s.sec],s);
+ chronology(out.data,s);
  const held=out.rate===null;
  document.querySelector('.brief').dataset.hold=held;
  document.querySelector('#result').textContent=held?'Hold the rate':'Release · '+val(out.rate);
