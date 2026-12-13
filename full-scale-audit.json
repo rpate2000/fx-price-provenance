@@ -1,0 +1,29 @@
+{
+  "baseline_hold": 11,
+  "baseline_release": 16489,
+  "by_feed": {
+    "A": 795300,
+    "B": 795300,
+    "C": 795300,
+    "D": 795300,
+    "E": 795300,
+    "F": 795300,
+    "G": 795300,
+    "H": 795300
+  },
+  "by_pair": {
+    "AUD/USD": 1060400,
+    "EUR/USD": 1060400,
+    "GBP/USD": 1060400,
+    "USD/CAD": 1060400,
+    "USD/INR": 1060400,
+    "USD/JPY": 1060400
+  },
+  "decisions": 16500,
+  "events": 6362400,
+  "invalid_events": 64800,
+  "over_15s_at_arrival": 1749782,
+  "stress_hold": 5807,
+  "stress_release": 10693,
+  "sum_mid_millionths": 253383237267113
+}

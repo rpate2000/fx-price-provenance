@@ -3,11 +3,33 @@ import sqlite3
 import subprocess
 import unittest
 from pathlib import Path
-from audit import assess,rows, SQL, DDL
+from audit import assess,rows, SQL, DDL, stream_audit, SNAPSHOTS
 
 class AuditTests(unittest.TestCase):
-    def test_scale(self):
-        self.assertEqual(sum(1 for _ in rows()),347040)
+    def test_full_scale_counts(self):
+        tally=json.loads(Path('full-scale-audit.json').read_text())
+        self.assertEqual(tally['events'],6_362_400)
+        self.assertEqual(sum(tally['by_feed'].values()),tally['events'])
+        self.assertEqual(sum(tally['by_pair'].values()),tally['events'])
+        self.assertEqual(tally['decisions'],16_500)
+        self.assertEqual(tally['baseline_hold']+tally['baseline_release'],tally['decisions'])
+        self.assertEqual(tally['stress_hold']+tally['stress_release'],tally['decisions'])
+
+    def test_stream_matches_sql_over_two_sessions(self):
+        data=list(rows(days=2))
+        tally=stream_audit(data)
+        expected=0
+        with sqlite3.connect(':memory:') as cx:
+            cx.row_factory=sqlite3.Row
+            cx.execute(DDL)
+            cx.executemany('INSERT INTO ticks VALUES(?,?,?,?,?,?,?,?,?,?)',data)
+            for day in range(2):
+                for pair in tally['by_pair']:
+                    for t in SNAPSHOTS:
+                        quotes=[dict(r) for r in cx.execute(SQL,(day,pair,t,t,t))]
+                        expected+=assess(quotes,15,7,3)[1] is not None
+        self.assertEqual(tally['events'],sum(1 for _ in data))
+        self.assertEqual(tally['baseline_release'],expected)
 
     def test_sql_point_in_time_and_tie(self):
         with sqlite3.connect(':memory:') as cx:
